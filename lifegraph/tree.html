@@ -7,9 +7,335 @@
     <link rel="stylesheet" href="treestyle.css">
 </head>
 <body>
-    <header class="controls" id="controls-container" aria-label="Filter life graph by branch"></header>
-    <main class="timeline" id="git-tree-container" aria-label="Life milestones"></main>
-    <script src="commit.js"></script>
-    <script src="tree.js"></script>
+    <ul class="track-legend" id="track-legend" aria-label="Life graph tracks"></ul>
+    <main class="timeline-layout" aria-label="Life milestones in chronological order">
+        <div class="graph-column">
+            <svg class="life-graph" id="life-graph" role="img" aria-label="Life graph with chronological branches"></svg>
+        </div>
+        <div class="event-list" id="life-events" aria-label="Events"></div>
+    </main>
+    <script>
+        const timelineEvents = [
+            { date: "1996", category: "Life", track: "life", action: "start", title: "Initial commit", description: "I like to think that I came into this world as a product of lovemaking." },
+            { date: "c. 2010", category: "Art", track: "art", action: "branch", title: "Learned to paint", description: "I read Betty Edwards' book and started drawing and painting." },
+            { date: "Jun 2014", category: "Life", track: "life", action: "commit", title: "Finished high school", description: "Finished high school with the highest mark in Philosophy." },
+            { date: "Sep 2014", category: "Physics", track: "physics", action: "branch", title: "Started a Physics degree at UCM", description: "I enthusiastically started my Physics degree at UCM, naively thinking I would understand and reveal the secrets of the universe." },
+            { date: "Sep 2014", category: "Psychology", track: "psychology", action: "branch", title: "Started a Psychology degree at UNED", description: "I enthusiastically started my psychology degree at UNED, naively thinking I would understand both myself and people better." },
+            { date: "Sep 2020", category: "Physics", track: "physics", action: "merge", title: "Finished my Physics degree", description: "Finished the Physics degree with more questions than answers." },
+            { date: "Sep 2020", category: "Physics Master's", track: "physicsMasters", action: "branch", separateFromPrevious: true, title: "Started my Master's degree at UAB", description: "Started my Master's degree at UAB." },
+            { date: "Sep 2021", category: "Physics Master's", track: "physicsMasters", action: "merge", title: "Finished my Master's in Physics", description: "Finished the degree with more questions than answers." },
+            { date: "Feb 2022", category: "Work", track: "work", action: "branch", title: "Applied Mathematics & Python Developer at CALSENS", description: "Implemented an inverse solution to the Frenet–Serret equations for curvature at CALSENS S.L. in Valencia, Spain." },
+            { date: "Jun 2022", category: "Work", track: "work", action: "merge", title: "Finished my position at CALSENS", description: "CALSENS S.L. · Valencia, Spain." },
+            { date: "Jul 2022", category: "Work", track: "work", action: "branch", title: "Started a technologist position at LABEC-INFN", description: "Joined LABEC to research and develop AI for cultural heritage analysis using nuclear physics techniques." },
+            { date: "Sep 2025", category: "Psychology", track: "psychology", action: "merge", title: "Finished my psychology degree at UNED", description: "Finally ended my psychology degree." },
+            { date: "Dec 2025", category: "Work", track: "work", action: "merge", title: "Finished my position at LABEC-INFN", description: "My time at LABEC ended." }
+        ];
+
+        const svgNamespace = "http://www.w3.org/2000/svg";
+        const trackColors = {
+            life: "#7293f5",
+            art: "#5bc5d2",
+            physics: "#f47787",
+            physicsMasters: "#d99aac",
+            psychology: "#f2b66d",
+            work: "#62c993"
+        };
+        const trackNames = {
+            life: "Life",
+            art: "Art",
+            physics: "Physics",
+            physicsMasters: "Physics Master's",
+            psychology: "Psychology",
+            work: "Work"
+        };
+        const trackX = {
+            life: 88,
+            art: 108,
+            physics: 128,
+            physicsMasters: 148,
+            psychology: 168,
+            work: 188
+        };
+        const graphElement = document.getElementById("life-graph");
+        const graphColumn = document.querySelector(".graph-column");
+        const eventList = document.getElementById("life-events");
+        const graphNodes = timelineEvents.map((event, index) => ({
+            ...event,
+            id: `milestone-${index}`,
+            color: trackColors[event.track]
+        }));
+        const graphRows = graphNodes.reduce((rows, event) => {
+            const lastRow = rows[rows.length - 1];
+            if (lastRow && lastRow.date === event.date && !event.separateFromPrevious) {
+                lastRow.events.push(event);
+            } else {
+                rows.push({ date: event.date, events: [event] });
+            }
+            return rows;
+        }, []);
+
+        function createEventCards() {
+            graphRows.forEach((row, index) => {
+                const rowElement = document.createElement("div");
+                rowElement.className = "event-row";
+                rowElement.dataset.rowIndex = String(index);
+                rowElement.dataset.eventCount = String(row.events.length);
+                rowElement.style.setProperty("--event-count", String(row.events.length));
+
+                row.events.forEach(event => {
+                    const card = document.createElement("article");
+                    card.className = "event-card";
+                    card.dataset.eventId = event.id;
+                    card.dataset.track = event.track;
+                    card.style.setProperty("--branch-color", event.color);
+
+                    const category = document.createElement("p");
+                    category.className = "event-category";
+                    category.textContent = event.category;
+
+                    const title = document.createElement("h2");
+                    title.textContent = event.title;
+
+                    const description = document.createElement("p");
+                    description.className = "event-description";
+                    description.textContent = event.description;
+
+                    card.append(category, title, description);
+                    rowElement.append(card);
+                });
+
+                eventList.append(rowElement);
+            });
+        }
+
+        function createTrackLegend() {
+            Object.entries(trackNames).forEach(([track, name]) => {
+                const item = document.createElement("li");
+                const swatch = document.createElement("span");
+                swatch.className = "track-swatch";
+                swatch.style.setProperty("--branch-color", trackColors[track]);
+                swatch.setAttribute("aria-hidden", "true");
+                item.append(swatch, document.createTextNode(name));
+                document.getElementById("track-legend").append(item);
+            });
+
+            [
+                ["branch", "Branch"],
+                ["commit", "Commit"],
+                ["merge", "Merge"]
+            ].forEach(([type, label]) => {
+                const item = document.createElement("li");
+                const marker = document.createElement("span");
+                marker.className = `legend-marker legend-marker-${type}`;
+                marker.setAttribute("aria-hidden", "true");
+                item.append(marker, document.createTextNode(label));
+                document.getElementById("track-legend").append(item);
+            });
+        }
+
+        function createSvgElement(name, attributes) {
+            const element = document.createElementNS(svgNamespace, name);
+            Object.entries(attributes).forEach(([attribute, value]) => {
+                element.setAttribute(attribute, value);
+            });
+            return element;
+        }
+
+        function createPath(pathData, color, dashed = false) {
+            return createSvgElement("path", {
+                d: pathData,
+                fill: "none",
+                stroke: color,
+                "stroke-width": "2",
+                "stroke-linecap": "round",
+                "stroke-linejoin": "round",
+                ...(dashed ? { "stroke-dasharray": "3 5" } : {})
+            });
+        }
+
+        function createTrackConnector(startX, endX, y, color, curveDirection) {
+            const span = endX - startX;
+            const curveOffset = Math.min(12, Math.abs(span) * 0.18) * curveDirection;
+            const firstControlX = startX + span * 0.32;
+            const secondControlX = endX - span * 0.32;
+            return createPath(
+                `M${startX} ${y} C${firstControlX} ${y + curveOffset} ${secondControlX} ${y + curveOffset} ${endX} ${y}`,
+                color
+            );
+        }
+
+        function drawGraph() {
+            const graphRect = graphColumn.getBoundingClientRect();
+            const height = graphRect.height;
+            if (!height) return;
+
+            const rows = graphRows.map((row, index) => {
+                const rowElement = eventList.querySelector(`[data-row-index="${index}"]`);
+                const rowRect = rowElement.getBoundingClientRect();
+                const eventsByTrack = {};
+                row.events.forEach(event => {
+                    if (!eventsByTrack[event.track]) eventsByTrack[event.track] = [];
+                    eventsByTrack[event.track].push(event);
+                });
+                return {
+                    date: row.date,
+                    y: rowRect.top + rowRect.height / 2 - graphRect.top,
+                    events: row.events.map(event => {
+                        const trackEvents = eventsByTrack[event.track];
+                        const trackIndex = trackEvents.indexOf(event);
+                        return {
+                            ...event,
+                            x: trackX[event.track] + (trackIndex - (trackEvents.length - 1) / 2) * 8
+                        };
+                    })
+                };
+            });
+
+            graphElement.replaceChildren();
+            graphElement.setAttribute("viewBox", `0 0 200 ${height}`);
+            graphElement.setAttribute("width", "200");
+            graphElement.setAttribute("height", String(height));
+
+            graphElement.append(createPath(
+                `M${trackX.life} ${rows[0].y} L${trackX.life} ${rows[rows.length - 1].y}`,
+                trackColors.life
+            ));
+
+            Object.keys(trackX).filter(track => track !== "life").forEach(track => {
+                let previousY = null;
+                let active = false;
+
+                rows.forEach(row => {
+                    const events = row.events.filter(event => event.track === track);
+                    if (!events.length) return;
+
+                    if (events[0].action === "branch") {
+                        const startX = trackX.life;
+                        const endX = trackX[track];
+                        graphElement.append(createTrackConnector(startX, endX, row.y, trackColors[track], 1));
+                        active = true;
+                    } else if (active && previousY !== null && row.y !== previousY) {
+                        graphElement.append(createPath(
+                            `M${trackX[track]} ${previousY} L${trackX[track]} ${row.y}`,
+                            trackColors[track]
+                        ));
+                    }
+
+                    if (events.length > 1) {
+                        graphElement.append(createPath(
+                            `M${events[0].x} ${row.y} L${events[events.length - 1].x} ${row.y}`,
+                            trackColors[track]
+                        ));
+                    }
+
+                    if (events.some(event => event.action === "merge")) {
+                        const startX = trackX[track];
+                        const endX = trackX.life;
+                        graphElement.append(createTrackConnector(startX, endX, row.y, trackColors[track], -1));
+                        active = false;
+                        previousY = null;
+                    } else {
+                        active = true;
+                        previousY = row.y;
+                    }
+                });
+
+                if (active && track === "art" && previousY !== null) {
+                    graphElement.append(createPath(
+                        `M${trackX[track]} ${previousY} L${trackX[track]} ${rows[rows.length - 1].y}`,
+                        trackColors[track],
+                        true
+                    ));
+                }
+            });
+
+            rows.forEach(row => {
+                row.events.forEach(event => {
+                    graphElement.append(createSvgElement("circle", {
+                        cx: String(event.x),
+                        cy: String(row.y),
+                        r: event.action === "branch" || event.action === "merge" ? "5" : "4",
+                        fill: event.action === "branch" || event.action === "merge" ? "#121714" : event.color,
+                        stroke: event.color,
+                        "stroke-width": event.action === "branch" || event.action === "merge" ? "2" : "1"
+                    }));
+
+                    if (event.action === "merge") {
+                        graphElement.append(createSvgElement("circle", {
+                            cx: String(event.x),
+                            cy: String(row.y),
+                            r: "2",
+                            fill: event.color
+                        }));
+                    }
+                });
+
+                if (row.events.some(event => event.action === "branch")) {
+                    graphElement.append(createSvgElement("circle", {
+                        cx: String(trackX.life),
+                        cy: String(row.y),
+                        r: "5",
+                        fill: "#121714",
+                        stroke: trackColors.life,
+                        "stroke-width": "2"
+                    }));
+                }
+
+                if (row.events.some(event => event.action === "merge")) {
+                    graphElement.append(createSvgElement("circle", {
+                        cx: String(trackX.life),
+                        cy: String(row.y),
+                        r: "5",
+                        fill: "#121714",
+                        stroke: trackColors.life,
+                        "stroke-width": "2"
+                    }));
+                    graphElement.append(createSvgElement("circle", {
+                        cx: String(trackX.life),
+                        cy: String(row.y),
+                        r: "2",
+                        fill: trackColors.life
+                    }));
+                }
+
+                const date = createSvgElement("text", {
+                    x: "76",
+                    y: String(row.y + 4),
+                    "text-anchor": "end",
+                    fill: "#d8ded9",
+                    "font-size": "11",
+                    "font-family": "Segoe UI, Arial, sans-serif"
+                });
+                date.textContent = row.date;
+                graphElement.append(date);
+            });
+        }
+
+        function reportHeight() {
+            window.parent.postMessage({ type: "setHeight", height: document.body.scrollHeight }, "*");
+        }
+
+        createTrackLegend();
+        createEventCards();
+        drawGraph();
+
+        window.addEventListener("message", event => {
+            if (event.source === window.parent && event.data?.type === "requestHeight") {
+                reportHeight();
+            }
+        });
+
+        window.addEventListener("load", () => {
+            drawGraph();
+            reportHeight();
+        });
+        window.addEventListener("resize", drawGraph);
+        if ("ResizeObserver" in window) {
+            new ResizeObserver(() => {
+                drawGraph();
+                reportHeight();
+            }).observe(eventList);
+        }
+    </script>
 </body>
 </html>

@@ -1,16 +1,16 @@
-const hero = document.querySelector(".hero");
 const backgrounds = [
-    "assets/images/backgrounds/5_dunes-and-ripples_pia24036-1041.webp",
-    "assets/images/backgrounds/8407784802_12a4f83273_b.jpg",
-    "assets/images/backgrounds/bernd-dittrich-oJ47mQoqc04-unsplash.jpg",
-    "assets/images/backgrounds/cementeriofractal.jpg",
-    "assets/images/backgrounds/ESP_042895_2495_RED.browse.jpg",
-    "assets/images/backgrounds/My_fractal_life_0.jpg",
-    "assets/images/backgrounds/Tail-1550px.jpg",
-    "assets/images/backgrounds/the-fractal-forest.jpg"
+    "5_dunes-and-ripples_pia24036-1041.webp",
+    "8407784802_12a4f83273_b.jpg",
+    "bernd-dittrich-oJ47mQoqc04-unsplash.jpg",
+    "cementeriofractal.jpg",
+    "ESP_042895_2495_RED.browse.jpg",
+    "My_fractal_life_0.jpg",
+    "Tail-1550px.jpg",
+    "the-fractal-forest.jpg"
 ];
 const backgroundRotationMs = 20 * 60 * 1000;
 let previousBackgroundIndex = -1;
+const backgroundAssetBase = new URL("../images/backgrounds/", document.currentScript.src);
 
 function showRandomBackground() {
     let nextBackgroundIndex;
@@ -19,7 +19,9 @@ function showRandomBackground() {
         nextBackgroundIndex = Math.floor(Math.random() * backgrounds.length);
     } while (backgrounds.length > 1 && nextBackgroundIndex === previousBackgroundIndex);
 
-    hero.style.setProperty("--hero-background", `url("${backgrounds[nextBackgroundIndex]}")`);
+    const backgroundImage = `url("${new URL(backgrounds[nextBackgroundIndex], backgroundAssetBase).href}")`;
+    document.documentElement.style.setProperty("--hero-background-image", backgroundImage);
+    document.documentElement.style.setProperty("--body-background-image", backgroundImage);
     previousBackgroundIndex = nextBackgroundIndex;
 }
 

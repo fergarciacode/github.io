@@ -1,4 +1,8 @@
 :root {
+    --hero-background-image: url("assets/images/backgrounds/the-fractal-forest.jpg");
+    --body-background-image: url("assets/images/backgrounds/the-fractal-forest.jpg");
+    --hero-overlay-alpha: 0.35;
+    --page-background-alpha: 0.8;
     color-scheme: light;
     font-family: Inter, "Segoe UI", Arial, sans-serif;
     color: #202522;
@@ -22,6 +26,9 @@ body {
     min-width: 320px;
     margin: 0;
     line-height: 1.7;
+    background:
+        linear-gradient(rgb(244 245 242 / var(--page-background-alpha))),
+        var(--body-background-image) center / cover fixed;
 }
 
 a {
@@ -156,7 +163,6 @@ a {
 }
 
 .hero {
-    --hero-background: url("assets/images/backgrounds/the-fractal-forest.jpg");
     position: relative;
     display: grid;
     min-height: min(76vh, 52rem);
@@ -173,8 +179,8 @@ a {
     z-index: -1;
     inset: 0;
     background-image:
-        linear-gradient(90deg, rgb(9 17 13 / 66%), rgb(9 17 13 / 42%)),
-        var(--hero-background);
+        linear-gradient(rgb(9 17 13 / var(--hero-overlay-alpha))),
+        var(--hero-background-image);
     background-position: center;
     background-size: cover;
     content: "";
@@ -453,6 +459,22 @@ main {
     grid-column: 2;
 }
 
+.activity-details {
+    grid-column: 2;
+    min-width: 0;
+}
+
+.activity-details strong,
+.activity-details .activity-meta {
+    display: block;
+}
+
+.activity-meta {
+    margin-top: 0.15rem;
+    color: #68716a;
+    font-size: 0.82rem;
+}
+
 .activity-item .activity-link {
     grid-column: 3;
 }
@@ -505,6 +527,37 @@ main {
 .activity-empty {
     margin: 0.75rem 0 0;
     color: #68716a;
+    font-size: 0.88rem;
+}
+
+.volunteer-item {
+    align-items: start;
+}
+
+.volunteer-details {
+    grid-column: 2;
+    min-width: 0;
+}
+
+.volunteer-details strong,
+.volunteer-details .volunteer-meta,
+.volunteer-details p {
+    display: block;
+}
+
+.volunteer-details strong {
+    grid-column: auto;
+}
+
+.volunteer-meta {
+    margin-top: 0.15rem;
+    color: #68716a;
+    font-size: 0.82rem;
+}
+
+.volunteer-details p {
+    margin: 0.35rem 0 0;
+    color: #505852;
     font-size: 0.88rem;
 }
 

@@ -1,5 +1,9 @@
 const lifeGraphFrame = document.querySelector(".grafo-embed");
 
+lifeGraphFrame.addEventListener("load", () => {
+    lifeGraphFrame.contentWindow.postMessage({ type: "requestHeight" }, "*");
+});
+
 window.addEventListener("message", event => {
     if (event.source !== lifeGraphFrame.contentWindow) return;
     if (event.data?.type !== "setHeight") return;
